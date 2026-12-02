@@ -40,6 +40,18 @@ def display_transition_matrix():
             print(f" {next_state}: {percentage:.0f}%")
 
 
+def validate_transition_matrix():
+    print("\nVALIDACAO DA MATRIZ DE TRANSICAO")
+
+    for state in STATES:
+        total_probability = sum(TRANSITION_MATRIX[state].values())
+
+        if total_probability == 1.0:
+            print(f"{state}: OK (100%)")
+        else:
+            print(f"{state}: ERRO ({total_probability * 100:.1f}%)")
+
+
 def get_next_state(current_state):
     probabilities = TRANSITION_MATRIX[current_state]
 
@@ -113,6 +125,8 @@ def display_weather_chart(weather_history):
 
 if __name__ == "__main__":
     display_transition_matrix()
+
+    validate_transition_matrix()
 
     print("\nESCOLHA O CLIMA INICIAL")
 
