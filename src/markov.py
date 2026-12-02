@@ -49,14 +49,18 @@ def get_next_state(current_state):
         if random_number <cumulative_probability:
             return next_state
 
+def simulate_weather(initial_state, days):
+    current_state = initial_state
+
+    print("\nSimulacao do Clima")
+    print(f"Dia 1: {current_state}")
+
+    for day in range(2, days + 1):
+        current_state = get_next_state(current_state)
+
+        print(f"Dia {day}: {current_state}")
 
 if __name__ == "__main__":
     display_transition_matrix()
 
-    current_state = "Ensolarado"
-
-    next_state = get_next_state(current_state)
-
-    print("\nSimulação de Transicao")
-    print(f"Estado atual: {current_state}")
-    print(f"Proximo estado: {next_state}")
+    simulate_weather("Ensolarado", 7)
