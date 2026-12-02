@@ -63,4 +63,18 @@ def simulate_weather(initial_state, days):
 if __name__ == "__main__":
     display_transition_matrix()
 
-    simulate_weather("Ensolarado", 7)
+    print("\nESCOLHA O CLIMA INICIAL")
+
+    for index, state in enumerate(STATES, start=1):
+        print(f"{index} - {state}")
+
+    choice = int(input("\nDigite o numero do clima inicial: "))
+
+    if choice < 1 or choice > len(STATES):
+        print("Opcao invalida! Escolha um numero entre 1 e 3.")
+    else:
+        initial_state = STATES[choice - 1]
+
+        days = int(input("Quantos dias deseja simular? "))
+
+        simulate_weather(initial_state, days)
