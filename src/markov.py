@@ -1,30 +1,32 @@
+
 import random
 
-#estados climaticos do simulador (uma lista para armazenar todos os estados possiveis)
+# Estados climaticos do simulador
 STATES = [
     "Ensolarado",
     "Nublado",
     "Chuvoso"
 ]
 
-#matriz de probabilidades de transicao 
+# Matriz de probabilidades de transicao
 TRANSITION_MATRIX = {
-    "Ensolarado":{
+    "Ensolarado": {
         "Ensolarado": 0.60,
         "Nublado": 0.30,
         "Chuvoso": 0.10
     },
-    "Nublado":{
+    "Nublado": {
         "Ensolarado": 0.30,
         "Nublado": 0.40,
         "Chuvoso": 0.30
     },
-    "Chuvoso":{
+    "Chuvoso": {
         "Ensolarado": 0.20,
         "Nublado": 0.30,
         "Chuvoso": 0.50
     }
 }
+
 
 def display_transition_matrix():
     print("Matriz de Transicao")
@@ -37,6 +39,7 @@ def display_transition_matrix():
             percentage = probability * 100
             print(f" {next_state}: {percentage:.0f}%")
 
+
 def get_next_state(current_state):
     probabilities = TRANSITION_MATRIX[current_state]
 
@@ -46,11 +49,15 @@ def get_next_state(current_state):
     for next_state, probability in probabilities.items():
         cumulative_probability += probability
 
-        if random_number <cumulative_probability:
+        if random_number < cumulative_probability:
             return next_state
+
 
 def simulate_weather(initial_state, days):
     current_state = initial_state
+
+    # Lista para armazenar os estados de cada dia
+    weather_history = [current_state]
 
     print("\nSimulacao do Clima")
     print(f"Dia 1: {current_state}")
@@ -58,7 +65,23 @@ def simulate_weather(initial_state, days):
     for day in range(2, days + 1):
         current_state = get_next_state(current_state)
 
+        weather_history.append(current_state)
+
         print(f"Dia {day}: {current_state}")
+
+    return weather_history
+
+
+def display_weather_statistics(weather_history):
+    print("\nRESUMO DA SIMULACAO")
+
+    for state in STATES:
+        occurrences = weather_history.count(state)
+
+        percentage = (occurrences / len(weather_history)) * 100
+
+        print(f"{state}: {occurrences} dia(s) - {percentage:.1f}%")
+
 
 if __name__ == "__main__":
     display_transition_matrix()
@@ -94,4 +117,6 @@ if __name__ == "__main__":
         except ValueError:
             print("Digite apenas numeros inteiros!")
 
-    simulate_weather(initial_state, days)
+    weather_history = simulate_weather(initial_state, days)
+
+    display_weather_statistics(weather_history)
