@@ -68,13 +68,30 @@ if __name__ == "__main__":
     for index, state in enumerate(STATES, start=1):
         print(f"{index} - {state}")
 
-    choice = int(input("\nDigite o numero do clima inicial: "))
+    while True:
+        try:
+            choice = int(input("\nDigite o numero do clima inicial: "))
 
-    if choice < 1 or choice > len(STATES):
-        print("Opcao invalida! Escolha um numero entre 1 e 3.")
-    else:
-        initial_state = STATES[choice - 1]
+            if 1 <= choice <= len(STATES):
+                break
 
-        days = int(input("Quantos dias deseja simular? "))
+            print("Opcao invalida! Escolha um numero entre 1 e 3.")
 
-        simulate_weather(initial_state, days)
+        except ValueError:
+            print("Digite apenas numeros inteiros!")
+
+    initial_state = STATES[choice - 1]
+
+    while True:
+        try:
+            days = int(input("Quantos dias deseja simular? "))
+
+            if days >= 1:
+                break
+
+            print("A quantidade de dias deve ser maior que zero!")
+
+        except ValueError:
+            print("Digite apenas numeros inteiros!")
+
+    simulate_weather(initial_state, days)
