@@ -100,6 +100,17 @@ def display_weather_statistics(weather_history):
         print("Empate entre: " + ", ".join(most_frequent_states))
 
 
+def display_weather_chart(weather_history):
+    print("\nDISTRIBUICAO DOS CLIMAS")
+
+    for state in STATES:
+        occurrences = weather_history.count(state)
+
+        bar = "#" * occurrences
+
+        print(f"{state}: {bar}")
+
+
 if __name__ == "__main__":
     display_transition_matrix()
 
@@ -137,3 +148,5 @@ if __name__ == "__main__":
     weather_history = simulate_weather(initial_state, days)
 
     display_weather_statistics(weather_history)
+
+    display_weather_chart(weather_history)
