@@ -75,12 +75,29 @@ def simulate_weather(initial_state, days):
 def display_weather_statistics(weather_history):
     print("\nRESUMO DA SIMULACAO")
 
+    highest_occurrences = 0
+    most_frequent_states = []
+
     for state in STATES:
         occurrences = weather_history.count(state)
 
         percentage = (occurrences / len(weather_history)) * 100
 
         print(f"{state}: {occurrences} dia(s) - {percentage:.1f}%")
+
+        if occurrences > highest_occurrences:
+            highest_occurrences = occurrences
+            most_frequent_states = [state]
+
+        elif occurrences == highest_occurrences:
+            most_frequent_states.append(state)
+
+    print("\nCLIMA PREDOMINANTE")
+
+    if len(most_frequent_states) == 1:
+        print(f"{most_frequent_states[0]} ({highest_occurrences} dia(s))")
+    else:
+        print("Empate entre: " + ", ".join(most_frequent_states))
 
 
 if __name__ == "__main__":
