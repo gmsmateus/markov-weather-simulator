@@ -1,3 +1,5 @@
+import random
+
 #estados climaticos do simulador (uma lista para armazenar todos os estados possiveis)
 STATES = [
     "Ensolarado",
@@ -35,5 +37,26 @@ def display_transition_matrix():
             percentage = probability * 100
             print(f" {next_state}: {percentage:.0f}%")
 
+def get_next_state(current_state):
+    probabilities = TRANSITION_MATRIX[current_state]
+
+    random_number = random.random()
+    cumulative_probability = 0.0
+
+    for next_state, probability in probabilities.items():
+        cumulative_probability += probability
+
+        if random_number <cumulative_probability:
+            return next_state
+
+
 if __name__ == "__main__":
     display_transition_matrix()
+
+    current_state = "Ensolarado"
+
+    next_state = get_next_state(current_state)
+
+    print("\nSimulação de Transicao")
+    print(f"Estado atual: {current_state}")
+    print(f"Proximo estado: {next_state}")
