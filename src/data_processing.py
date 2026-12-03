@@ -41,18 +41,77 @@ def load_weather_data():
     return weather_data
 
 
+
+def classify_precipitation(precipitation):
+    if precipitation == 0:
+        return "Sem chuva"
+
+    elif precipitation <= 10:
+        return "Chuva moderada"
+
+    else:
+        return "Chuva intensa"
+
+
+def classify_weather_data(weather_data):
+    classified_data = []
+
+    for record in weather_data:
+        state = classify_precipitation(record["precipitation"])
+
+        classified_data.append({
+            "date": record["date"],
+            "precipitation": record["precipitation"],
+            "state": state
+        })
+
+    return classified_data
+
+
+def display_weather_distribution(classified_data):
+    states = [
+        "Sem chuva",
+        "Chuva moderada",
+        "Chuva intensa"
+    ]
+
+    total_days = len(classified_data)
+
+    print("\nDISTRIBUICAO DOS ESTADOS CLIMATICOS")
+    print("-" * 45)
+
+    for state in states:
+        occurrences = sum(
+            1 for record in classified_data
+            if record["state"] == state
+        )
+
+        percentage = (occurrences / total_days) * 100
+
+        print(
+            f"{state}: {occurrences} dia(s) "
+            f"({percentage:.1f}%)"
+        )
+
+
+
 if __name__ == "__main__":
     data = load_weather_data()
+
+    classified_data = classify_weather_data(data)
 
     print("DADOS METEOROLOGICOS DE JUIZ DE FORA")
     print("-" * 45)
 
     print(f"Total de registros: {len(data)}")
 
-    print("\nPrimeiros 5 registros:")
+    print("\nPrimeiros 5 registros classificados:")
 
-    for record in data[:5]:
+    for record in classified_data[:5]:
         print(
             f"Data: {record['date']} | "
-            f"Precipitacao: {record['precipitation']} mm"
+            f"Precipitacao: {record['precipitation']} mm | "
+            f"Estado: {record['state']}"
         )
+
+    display_weather_distribution(classified_data)
