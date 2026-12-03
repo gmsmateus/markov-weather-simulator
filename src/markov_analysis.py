@@ -1,0 +1,139 @@
+
+from data_processing import (
+    load_weather_data,
+    classify_weather_data
+)
+
+
+# Estados climaticos utilizados no projeto
+STATES = [
+    "Sem chuva",
+    "Chuva moderada",
+    "Chuva intensa"
+]
+
+
+def count_transitions(classified_data):
+    transition_counts = {
+        state: {
+            next_state: 0
+            for next_state in STATES
+        }
+        for state in STATES
+    }
+
+    # Conta as transicoes entre dias consecutivos
+    for index in range(len(classified_data) - 1):
+        current_state = classified_data[index]["state"]
+        next_state = classified_data[index + 1]["state"]
+
+        transition_counts[current_state][next_state] += 1
+
+    return transition_counts
+
+
+def calculate_transition_matrix(transition_counts):
+    transition_matrix = {}
+
+    for state in STATES:
+        total_transitions = sum(
+            transition_counts[state].values()
+        )
+
+        transition_matrix[state] = {}
+
+        for next_state in STATES:
+            if total_transitions > 0:
+                probability = (
+                    transition_counts[state][next_state]
+                    / total_transitions
+                )
+            else:
+                probability = 0.0
+
+            transition_matrix[state][next_state] = probability
+
+    return transition_matrix
+
+
+def display_transition_counts(transition_counts):
+    print("\nQUANTIDADE DE TRANSICOES")
+    print("-" * 65)
+
+    print(f"{'Estado atual':<20}", end="")
+
+    for state in STATES:
+        print(f"{state:<17}", end="")
+
+    print()
+
+    for state in STATES:
+        print(f"{state:<20}", end="")
+
+        for next_state in STATES:
+            count = transition_counts[state][next_state]
+            print(f"{count:<17}", end="")
+
+        print()
+
+
+def display_transition_matrix(transition_matrix):
+    print("\nMATRIZ DE PROBABILIDADES DE TRANSICAO")
+    print("-" * 65)
+
+    print(f"{'Estado atual':<20}", end="")
+
+    for state in STATES:
+        print(f"{state:<17}", end="")
+
+    print()
+
+    for state in STATES:
+        print(f"{state:<20}", end="")
+
+        for next_state in STATES:
+            probability = transition_matrix[state][next_state]
+            percentage = probability * 100
+
+            print(f"{percentage:<17.2f}", end="")
+
+        print()
+
+
+def validate_transition_matrix(transition_matrix):
+    print("\nVALIDACAO DA MATRIZ")
+    print("-" * 40)
+
+    for state in STATES:
+        total_probability = sum(
+            transition_matrix[state].values()
+        )
+
+        print(
+            f"{state}: "
+            f"{total_probability * 100:.2f}%"
+        )
+
+
+if __name__ == "__main__":
+    weather_data = load_weather_data()
+
+    classified_data = classify_weather_data(weather_data)
+
+    transition_counts = count_transitions(classified_data)
+
+    transition_matrix = calculate_transition_matrix(
+        transition_counts
+    )
+
+    print("ANALISE DE MARKOV - JUIZ DE FORA")
+    print("=" * 65)
+
+    print(f"Total de dias analisados: {len(classified_data)}")
+    print(f"Total de transicoes: {len(classified_data) - 1}")
+
+    display_transition_counts(transition_counts)
+
+    display_transition_matrix(transition_matrix)
+
+    validate_transition_matrix(transition_matrix)
