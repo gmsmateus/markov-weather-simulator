@@ -53,6 +53,26 @@ def simulate_weather(initial_state, days, transition_matrix):
     return simulation
 
 
+def run_multiple_simulations(
+    initial_state,
+    days,
+    number_of_simulations,
+    transition_matrix
+):
+    simulations = []
+
+    for _ in range(number_of_simulations):
+        simulation = simulate_weather(
+            initial_state,
+            days,
+            transition_matrix
+        )
+
+        simulations.append(simulation)
+
+    return simulations
+
+
 def calculate_state_statistics(records):
     statistics = {}
 
@@ -74,40 +94,80 @@ def calculate_state_statistics(records):
     return statistics
 
 
-def display_simulation_statistics(statistics):
-    print("\nESTATISTICAS DA SIMULACAO")
-    print("=" * 55)
+def calculate_average_statistics(simulations):
+    statistics = {}
 
-    print(f"{'Estado climatico':<22}{'Dias':<12}{'Percentual':<12}")
-    print("-" * 55)
+    number_of_simulations = len(simulations)
+
+    for state in STATES:
+        total_occurrences = sum(
+            sum(
+                1 for record in simulation
+                if record["state"] == state
+            )
+            for simulation in simulations
+        )
+
+        average_occurrences = (
+            total_occurrences / number_of_simulations
+        )
+
+        total_days = sum(
+            len(simulation)
+            for simulation in simulations
+        )
+
+        average_percentage = (
+            total_occurrences / total_days
+        ) * 100
+
+        statistics[state] = {
+            "occurrences": average_occurrences,
+            "percentage": average_percentage
+        }
+
+    return statistics
+
+
+def display_average_statistics(statistics):
+    print("\nRESULTADOS MEDIOS DAS SIMULACOES")
+    print("=" * 60)
+
+    print(
+        f"{'Estado climatico':<22}"
+        f"{'Media de dias':<18}"
+        f"{'Percentual medio':<18}"
+    )
+
+    print("-" * 60)
 
     for state, values in statistics.items():
         print(
             f"{state:<22}"
-            f"{values['occurrences']:<12}"
+            f"{values['occurrences']:<18.2f}"
             f"{values['percentage']:.2f}%"
         )
 
     most_frequent_state = max(
         statistics,
-        key=lambda state: statistics[state]["occurrences"]
+        key=lambda state: statistics[state]["percentage"]
     )
 
-    print("-" * 55)
-    print(f"Estado mais frequente: {most_frequent_state}")
+    print("-" * 60)
+    print(f"Estado mais frequente, em media: {most_frequent_state}")
 
 
 def display_distribution_comparison(historical, simulated):
-    print("\nCOMPARACAO: HISTORICO X SIMULACAO")
-    print("=" * 75)
+    print("\nCOMPARACAO: HISTORICO X MEDIA DAS SIMULACOES")
+    print("=" * 85)
 
     print(
         f"{'Estado climatico':<22}"
-        f"{'Historico':<25}"
-        f"{'Simulacao':<25}"
+        f"{'Historico':<27}"
+        f"{'Media das simulacoes':<27}"
     )
 
-    print("-" * 75)
+    print("-" * 85)
 
     for state in STATES:
         historical_values = historical[state]
@@ -117,15 +177,15 @@ def display_distribution_comparison(historical, simulated):
             f"{state:<22}"
             f"{historical_values['occurrences']:>4} dias "
             f"({historical_values['percentage']:>5.2f}%)"
-            f"{simulated_values['occurrences']:>7} dias "
+            f"{simulated_values['occurrences']:>9.2f} dias "
             f"({simulated_values['percentage']:>5.2f}%)"
         )
 
-    print("=" * 75)
+    print("=" * 85)
 
 
 def display_simulation(simulation, initial_state):
-    print("\nRESULTADO DA SIMULACAO")
+    print("\nRESULTADO DA PRIMEIRA SIMULACAO")
     print("=" * 45)
 
     print(f"Estado inicial: {initial_state}")
@@ -170,10 +230,10 @@ def display_distribution_chart(historical, simulated):
         [position + bar_width / 2 for position in positions],
         simulated_percentages,
         bar_width,
-        label="Simulacao"
+        label="Media das simulacoes"
     )
 
-    plt.title("Distribuicao historica x simulacao")
+    plt.title("Distribuicao historica x media das simulacoes")
     plt.xlabel("Estados climaticos")
     plt.ylabel("Percentual de dias (%)")
 
@@ -197,10 +257,8 @@ def display_distribution_chart(historical, simulated):
 
     plt.tight_layout()
 
-    # Cria a pasta de resultados, caso ainda nao exista
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Salva o grafico como imagem PNG
     chart_path = RESULTS_DIR / "comparacao_historico_simulacao.png"
 
     plt.savefig(
@@ -240,37 +298,62 @@ if __name__ == "__main__":
 
         initial_state = STATES[state_option - 1]
 
-        days = int(input("Quantidade de dias para simular (7, 15 ou 30): "))
+        days = int(input(
+            "Quantidade de dias por simulacao (7, 15 ou 30): "
+        ))
 
         if days not in [7, 15, 30]:
             raise ValueError
 
-        simulation = simulate_weather(
+        number_of_simulations = int(input(
+            "Quantidade de simulacoes (1 a 1000): "
+        ))
+
+        if number_of_simulations < 1 or number_of_simulations > 1000:
+            raise ValueError
+
+        print("\nExecutando simulacoes...")
+
+        simulations = run_multiple_simulations(
             initial_state,
             days,
+            number_of_simulations,
             transition_matrix
         )
 
-        display_simulation(simulation, initial_state)
+        print(
+            f"{number_of_simulations} simulacao(oes) concluida(s)!"
+        )
+
+        # Exibe a primeira sequencia como exemplo
+        display_simulation(
+            simulations[0],
+            initial_state
+        )
 
         historical_statistics = calculate_state_statistics(
             classified_data
         )
 
-        simulation_statistics = calculate_state_statistics(
-            simulation
+        average_statistics = calculate_average_statistics(
+            simulations
         )
 
-        display_simulation_statistics(simulation_statistics)
+        print(
+            f"\nTotal de dias gerados: "
+            f"{days * number_of_simulations}"
+        )
+
+        display_average_statistics(average_statistics)
 
         display_distribution_comparison(
             historical_statistics,
-            simulation_statistics
+            average_statistics
         )
 
         display_distribution_chart(
             historical_statistics,
-            simulation_statistics
+            average_statistics
         )
 
     except ValueError:
