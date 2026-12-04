@@ -1,5 +1,7 @@
 
 import random
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 
 from data_processing import load_weather_data, classify_weather_data
@@ -8,6 +10,10 @@ from markov_analysis import (
     count_transitions,
     calculate_transition_matrix
 )
+
+
+# Caminho da pasta de resultados
+RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 
 
 def choose_next_state(current_state, transition_matrix):
@@ -172,7 +178,7 @@ def display_distribution_chart(historical, simulated):
     plt.ylabel("Percentual de dias (%)")
 
     plt.xticks(positions, states)
-    plt.ylim(0, 100)
+    plt.ylim(0, 110)
 
     plt.legend()
     plt.grid(axis="y", linestyle="--", alpha=0.4)
@@ -190,6 +196,20 @@ def display_distribution_chart(historical, simulated):
     )
 
     plt.tight_layout()
+
+    # Cria a pasta de resultados, caso ainda nao exista
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Salva o grafico como imagem PNG
+    chart_path = RESULTS_DIR / "comparacao_historico_simulacao.png"
+
+    plt.savefig(
+        chart_path,
+        dpi=300,
+        bbox_inches="tight"
+    )
+
+    print(f"\nGrafico salvo em: {chart_path}")
 
     plt.show()
 
