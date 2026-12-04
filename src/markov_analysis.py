@@ -1,4 +1,8 @@
 
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+
 from data_processing import (
     load_weather_data,
     classify_weather_data
@@ -11,6 +15,10 @@ STATES = [
     "Chuva moderada",
     "Chuva intensa"
 ]
+
+
+# Caminho da pasta de resultados
+RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 
 
 def count_transitions(classified_data):
@@ -115,6 +123,79 @@ def validate_transition_matrix(transition_matrix):
         )
 
 
+def display_transition_heatmap(transition_matrix):
+    # Converte o dicionario em uma matriz numerica
+    matrix = [
+        [
+            transition_matrix[state][next_state] * 100
+            for next_state in STATES
+        ]
+        for state in STATES
+    ]
+
+    plt.figure(figsize=(9, 7))
+
+    heatmap = plt.imshow(
+        matrix,
+        cmap="YlOrRd",
+        vmin=0,
+        vmax=100
+    )
+
+    # Identificacao dos eixos
+    plt.xticks(
+        range(len(STATES)),
+        STATES
+    )
+
+    plt.yticks(
+        range(len(STATES)),
+        STATES
+    )
+
+    plt.xlabel("Proximo estado")
+    plt.ylabel("Estado atual")
+    plt.title("Matriz de probabilidades de transicao")
+
+    # Adiciona os percentuais dentro das celulas
+    for row in range(len(STATES)):
+        for column in range(len(STATES)):
+            value = matrix[row][column]
+
+            plt.text(
+                column,
+                row,
+                f"{value:.2f}%",
+                ha="center",
+                va="center",
+                color="black",
+                fontsize=12,
+                fontweight="bold"
+            )
+
+    # Barra lateral indicando a intensidade das probabilidades
+    colorbar = plt.colorbar(heatmap)
+    colorbar.set_label("Probabilidade (%)")
+
+    plt.tight_layout()
+
+    # Cria a pasta de resultados, caso ainda nao exista
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Salva o heatmap
+    chart_path = RESULTS_DIR / "matriz_transicao.png"
+
+    plt.savefig(
+        chart_path,
+        dpi=300,
+        bbox_inches="tight"
+    )
+
+    print(f"\nHeatmap salvo em: {chart_path}")
+
+    plt.show()
+
+
 if __name__ == "__main__":
     weather_data = load_weather_data()
 
@@ -137,3 +218,5 @@ if __name__ == "__main__":
     display_transition_matrix(transition_matrix)
 
     validate_transition_matrix(transition_matrix)
+
+    display_transition_heatmap(transition_matrix)
