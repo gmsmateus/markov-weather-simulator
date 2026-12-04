@@ -1,5 +1,6 @@
 
 import random
+import matplotlib.pyplot as plt
 
 from data_processing import load_weather_data, classify_weather_data
 from markov_analysis import (
@@ -46,14 +47,14 @@ def simulate_weather(initial_state, days, transition_matrix):
     return simulation
 
 
-def calculate_simulation_statistics(simulation):
+def calculate_state_statistics(records):
     statistics = {}
 
-    total_days = len(simulation)
+    total_days = len(records)
 
     for state in STATES:
         occurrences = sum(
-            1 for record in simulation
+            1 for record in records
             if record["state"] == state
         )
 
@@ -90,6 +91,33 @@ def display_simulation_statistics(statistics):
     print(f"Estado mais frequente: {most_frequent_state}")
 
 
+def display_distribution_comparison(historical, simulated):
+    print("\nCOMPARACAO: HISTORICO X SIMULACAO")
+    print("=" * 75)
+
+    print(
+        f"{'Estado climatico':<22}"
+        f"{'Historico':<25}"
+        f"{'Simulacao':<25}"
+    )
+
+    print("-" * 75)
+
+    for state in STATES:
+        historical_values = historical[state]
+        simulated_values = simulated[state]
+
+        print(
+            f"{state:<22}"
+            f"{historical_values['occurrences']:>4} dias "
+            f"({historical_values['percentage']:>5.2f}%)"
+            f"{simulated_values['occurrences']:>7} dias "
+            f"({simulated_values['percentage']:>5.2f}%)"
+        )
+
+    print("=" * 75)
+
+
 def display_simulation(simulation, initial_state):
     print("\nRESULTADO DA SIMULACAO")
     print("=" * 45)
@@ -105,6 +133,65 @@ def display_simulation(simulation, initial_state):
             f"Dia {record['day']:02d}: "
             f"{record['state']}"
         )
+
+
+def display_distribution_chart(historical, simulated):
+    states = STATES
+
+    historical_percentages = [
+        historical[state]["percentage"]
+        for state in states
+    ]
+
+    simulated_percentages = [
+        simulated[state]["percentage"]
+        for state in states
+    ]
+
+    positions = list(range(len(states)))
+    bar_width = 0.35
+
+    plt.figure(figsize=(10, 6))
+
+    historical_bars = plt.bar(
+        [position - bar_width / 2 for position in positions],
+        historical_percentages,
+        bar_width,
+        label="Dados historicos"
+    )
+
+    simulated_bars = plt.bar(
+        [position + bar_width / 2 for position in positions],
+        simulated_percentages,
+        bar_width,
+        label="Simulacao"
+    )
+
+    plt.title("Distribuicao historica x simulacao")
+    plt.xlabel("Estados climaticos")
+    plt.ylabel("Percentual de dias (%)")
+
+    plt.xticks(positions, states)
+    plt.ylim(0, 100)
+
+    plt.legend()
+    plt.grid(axis="y", linestyle="--", alpha=0.4)
+
+    plt.bar_label(
+        historical_bars,
+        fmt="%.1f%%",
+        padding=3
+    )
+
+    plt.bar_label(
+        simulated_bars,
+        fmt="%.1f%%",
+        padding=3
+    )
+
+    plt.tight_layout()
+
+    plt.show()
 
 
 if __name__ == "__main__":
@@ -146,9 +233,25 @@ if __name__ == "__main__":
 
         display_simulation(simulation, initial_state)
 
-        statistics = calculate_simulation_statistics(simulation)
+        historical_statistics = calculate_state_statistics(
+            classified_data
+        )
 
-        display_simulation_statistics(statistics)
+        simulation_statistics = calculate_state_statistics(
+            simulation
+        )
+
+        display_simulation_statistics(simulation_statistics)
+
+        display_distribution_comparison(
+            historical_statistics,
+            simulation_statistics
+        )
+
+        display_distribution_chart(
+            historical_statistics,
+            simulation_statistics
+        )
 
     except ValueError:
         print("\nEntrada invalida. Verifique as opcoes informadas.")
