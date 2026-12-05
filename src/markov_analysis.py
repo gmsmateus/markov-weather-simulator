@@ -64,7 +64,6 @@ def calculate_transition_matrix(transition_counts):
     return transition_matrix
 
 
-
 def calculate_stationary_distribution(
     transition_matrix,
     tolerance=1e-10,
@@ -122,6 +121,103 @@ def display_stationary_distribution(distribution):
 
     print(f"{'Total':<22}: {total * 100:.2f}%")
 
+
+def display_distribution_comparison_chart(
+    historical_distribution,
+    stationary_distribution,
+    simulated_distribution
+):
+    historical_percentages = [
+        historical_distribution[state]["percentage"]
+        for state in STATES
+    ]
+
+    stationary_percentages = [
+        stationary_distribution[state] * 100
+        for state in STATES
+    ]
+
+    simulated_percentages = [
+        simulated_distribution[state]["percentage"]
+        for state in STATES
+    ]
+
+    positions = list(range(len(STATES)))
+    bar_width = 0.25
+
+    plt.figure(figsize=(11, 7))
+
+    historical_bars = plt.bar(
+        [
+            position - bar_width
+            for position in positions
+        ],
+        historical_percentages,
+        bar_width,
+        label="Distribuicao historica"
+    )
+
+    stationary_bars = plt.bar(
+        positions,
+        stationary_percentages,
+        bar_width,
+        label="Distribuicao estacionaria"
+    )
+
+    simulated_bars = plt.bar(
+        [
+            position + bar_width
+            for position in positions
+        ],
+        simulated_percentages,
+        bar_width,
+        label="Media das simulacoes"
+    )
+
+    plt.title(
+        "Comparacao das distribuicoes climaticas"
+    )
+
+    plt.xlabel("Estados climaticos")
+    plt.ylabel("Percentual de dias (%)")
+
+    plt.xticks(positions, STATES)
+    plt.ylim(0, 110)
+
+    plt.legend()
+    plt.grid(axis="y", linestyle="--", alpha=0.4)
+
+    for bars in [
+        historical_bars,
+        stationary_bars,
+        simulated_bars
+    ]:
+        plt.bar_label(
+            bars,
+            fmt="%.1f%%",
+            padding=3,
+            fontsize=8
+        )
+
+    plt.tight_layout()
+
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    chart_path = (
+        RESULTS_DIR / "comparacao_distribuicoes.png"
+    )
+
+    plt.savefig(
+        chart_path,
+        dpi=300,
+        bbox_inches="tight"
+    )
+
+    print(
+        f"\nGrafico comparativo salvo em: {chart_path}"
+    )
+
+    plt.show()
 
 
 def display_transition_counts(transition_counts):
@@ -284,5 +380,50 @@ if __name__ == "__main__":
     )
 
     display_stationary_distribution(stationary_distribution)
+
+    # Calcula a distribuicao historica
+    historical_distribution = {}
+
+    total_days = len(classified_data)
+
+    for state in STATES:
+        occurrences = sum(
+            1 for record in classified_data
+            if record["state"] == state
+        )
+
+        historical_distribution[state] = {
+            "occurrences": occurrences,
+            "percentage": (occurrences / total_days) * 100
+        }
+
+    # Importa as funcoes de simulacao
+    # A importacao local evita importacao circular
+    from simulation import (
+        run_multiple_simulations,
+        calculate_average_statistics
+    )
+
+    # Executa simulacoes para comparar as distribuicoes
+    number_of_simulations = 1000
+    days_per_simulation = 30
+
+    simulated_results = run_multiple_simulations(
+        "Sem chuva",
+        days_per_simulation,
+        number_of_simulations,
+        transition_matrix
+    )
+
+    simulated_distribution = calculate_average_statistics(
+        simulated_results
+    )
+
+    # Exibe o grafico comparativo
+    display_distribution_comparison_chart(
+        historical_distribution,
+        stationary_distribution,
+        simulated_distribution
+    )
 
     display_transition_heatmap(transition_matrix)
