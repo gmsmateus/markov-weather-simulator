@@ -99,6 +99,11 @@ def calculate_average_statistics(simulations):
 
     number_of_simulations = len(simulations)
 
+    total_days = sum(
+        len(simulation)
+        for simulation in simulations
+    )
+
     for state in STATES:
         total_occurrences = sum(
             sum(
@@ -110,11 +115,6 @@ def calculate_average_statistics(simulations):
 
         average_occurrences = (
             total_occurrences / number_of_simulations
-        )
-
-        total_days = sum(
-            len(simulation)
-            for simulation in simulations
         )
 
         average_percentage = (
@@ -272,6 +272,124 @@ def display_distribution_chart(historical, simulated):
     plt.show()
 
 
+def compare_initial_states(
+    initial_state,
+    simulations,
+    days,
+    number_of_simulations,
+    transition_matrix
+):
+    # Reaproveita as simulacoes ja executadas
+    results_by_initial_state = {
+        initial_state: simulations
+    }
+
+    # Executa simulacoes para os outros estados iniciais
+    for state in STATES:
+        if state != initial_state:
+            results_by_initial_state[state] = run_multiple_simulations(
+                state,
+                days,
+                number_of_simulations,
+                transition_matrix
+            )
+
+    # Calcula a media de cada experimento
+    average_results = {}
+
+    for state in STATES:
+        average_results[state] = calculate_average_statistics(
+            results_by_initial_state[state]
+        )
+
+    return average_results
+
+
+def display_initial_state_comparison(average_results):
+    print("\nCOMPARACAO DOS TRES ESTADOS INICIAIS")
+    print("=" * 100)
+
+    print(f"{'Estado inicial':<22}", end="")
+
+    for state in STATES:
+        print(f"{state:<25}", end="")
+
+    print()
+    print("-" * 100)
+
+    for initial_state in STATES:
+        print(f"{initial_state:<22}", end="")
+
+        for resulting_state in STATES:
+            percentage = average_results[initial_state][
+                resulting_state
+            ]["percentage"]
+
+            print(f"{percentage:>8.2f}%{'':<17}", end="")
+
+        print()
+
+    print("=" * 100)
+
+
+def display_initial_state_chart(average_results):
+    positions = list(range(len(STATES)))
+    bar_width = 0.25
+
+    plt.figure(figsize=(11, 7))
+
+    for index, initial_state in enumerate(STATES):
+        percentages = [
+            average_results[initial_state][state]["percentage"]
+            for state in STATES
+        ]
+
+        offsets = [
+            position + (index - 1) * bar_width
+            for position in positions
+        ]
+
+        bars = plt.bar(
+            offsets,
+            percentages,
+            bar_width,
+            label=f"Inicio: {initial_state}"
+        )
+
+        plt.bar_label(
+            bars,
+            fmt="%.1f%%",
+            padding=3,
+            fontsize=8
+        )
+
+    plt.title("Influencia do estado inicial nas simulacoes")
+    plt.xlabel("Estado climatico resultante")
+    plt.ylabel("Percentual medio de dias")
+
+    plt.xticks(positions, STATES)
+    plt.ylim(0, 110)
+
+    plt.legend()
+    plt.grid(axis="y", linestyle="--", alpha=0.4)
+
+    plt.tight_layout()
+
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    chart_path = RESULTS_DIR / "comparacao_estados_iniciais.png"
+
+    plt.savefig(
+        chart_path,
+        dpi=300,
+        bbox_inches="tight"
+    )
+
+    print(f"\nGrafico dos estados iniciais salvo em: {chart_path}")
+
+    plt.show()
+
+
 if __name__ == "__main__":
     weather_data = load_weather_data()
     classified_data = classify_weather_data(weather_data)
@@ -325,7 +443,6 @@ if __name__ == "__main__":
             f"{number_of_simulations} simulacao(oes) concluida(s)!"
         )
 
-        # Exibe a primeira sequencia como exemplo
         display_simulation(
             simulations[0],
             initial_state
@@ -354,6 +471,27 @@ if __name__ == "__main__":
         display_distribution_chart(
             historical_statistics,
             average_statistics
+        )
+
+        # Compara os resultados partindo dos tres estados iniciais
+        print("\nExecutando experimento com os tres estados iniciais...")
+
+        initial_state_results = compare_initial_states(
+            initial_state,
+            simulations,
+            days,
+            number_of_simulations,
+            transition_matrix
+        )
+
+        print("Experimento comparativo concluido!")
+
+        display_initial_state_comparison(
+            initial_state_results
+        )
+
+        display_initial_state_chart(
+            initial_state_results
         )
 
     except ValueError:
