@@ -59,6 +59,9 @@ def run_multiple_simulations(
     number_of_simulations,
     transition_matrix
 ):
+    if number_of_simulations <= 0:
+        raise ValueError("O numero de simulacoes deve ser positivo.")
+
     simulations = []
 
     for _ in range(number_of_simulations):
@@ -74,6 +77,9 @@ def run_multiple_simulations(
 
 
 def calculate_state_statistics(records):
+    if not records:
+        raise ValueError("Nao existem registros para calcular as estatisticas.")
+
     statistics = {}
 
     total_days = len(records)
@@ -95,6 +101,9 @@ def calculate_state_statistics(records):
 
 
 def calculate_average_statistics(simulations):
+    if not simulations:
+        raise ValueError("Nao existem simulacoes para calcular as medias.")
+
     statistics = {}
 
     number_of_simulations = len(simulations)
@@ -103,6 +112,9 @@ def calculate_average_statistics(simulations):
         len(simulation)
         for simulation in simulations
     )
+
+    if total_days == 0:
+        raise ValueError("As simulacoes nao possuem dias registrados.")
 
     for state in STATES:
         total_occurrences = sum(

@@ -46,7 +46,6 @@ class TestWeatherSimulation(unittest.TestCase):
             7,
             self.transition_matrix
         )
-
         self.assertEqual(len(simulation), 7)
 
     def test_simulation_generates_valid_states(self):
@@ -55,7 +54,6 @@ class TestWeatherSimulation(unittest.TestCase):
             10,
             self.transition_matrix
         )
-
         for record in simulation:
             self.assertIn(record["state"], STATES)
 
@@ -65,19 +63,16 @@ class TestWeatherSimulation(unittest.TestCase):
             4,
             self.transition_matrix
         )
-
         expected_states = [
             "Chuva moderada",
             "Chuva intensa",
             "Sem chuva",
             "Chuva moderada"
         ]
-
         generated_states = [
             record["state"]
             for record in simulation
         ]
-
         self.assertEqual(generated_states, expected_states)
 
     def test_simulation_rejects_invalid_initial_state(self):
@@ -103,11 +98,27 @@ class TestWeatherSimulation(unittest.TestCase):
             5,
             self.transition_matrix
         )
-
         self.assertEqual(len(simulations), 5)
-
         for simulation in simulations:
             self.assertEqual(len(simulation), 7)
+
+    def test_multiple_simulations_rejects_zero_simulations(self):
+        with self.assertRaises(ValueError):
+            run_multiple_simulations(
+                "Sem chuva",
+                7,
+                0,
+                self.transition_matrix
+            )
+
+    def test_multiple_simulations_rejects_negative_simulations(self):
+        with self.assertRaises(ValueError):
+            run_multiple_simulations(
+                "Sem chuva",
+                7,
+                -3,
+                self.transition_matrix
+            )
 
     def test_calculate_state_statistics(self):
         records = [
@@ -116,38 +127,15 @@ class TestWeatherSimulation(unittest.TestCase):
             {"state": "Chuva moderada"},
             {"state": "Chuva intensa"}
         ]
-
         statistics = calculate_state_statistics(records)
 
-        self.assertEqual(
-            statistics["Sem chuva"]["occurrences"],
-            1
-        )
+        self.assertEqual(statistics["Sem chuva"]["occurrences"], 1)
+        self.assertEqual(statistics["Chuva moderada"]["occurrences"], 2)
+        self.assertEqual(statistics["Chuva intensa"]["occurrences"], 1)
 
-        self.assertEqual(
-            statistics["Chuva moderada"]["occurrences"],
-            2
-        )
-
-        self.assertEqual(
-            statistics["Chuva intensa"]["occurrences"],
-            1
-        )
-
-        self.assertAlmostEqual(
-            statistics["Sem chuva"]["percentage"],
-            25.0
-        )
-
-        self.assertAlmostEqual(
-            statistics["Chuva moderada"]["percentage"],
-            50.0
-        )
-
-        self.assertAlmostEqual(
-            statistics["Chuva intensa"]["percentage"],
-            25.0
-        )
+        self.assertAlmostEqual(statistics["Sem chuva"]["percentage"], 25.0)
+        self.assertAlmostEqual(statistics["Chuva moderada"]["percentage"], 50.0)
+        self.assertAlmostEqual(statistics["Chuva intensa"]["percentage"], 25.0)
 
     def test_calculate_average_statistics(self):
         simulations = [
@@ -160,38 +148,27 @@ class TestWeatherSimulation(unittest.TestCase):
                 {"state": "Chuva intensa"}
             ]
         ]
-
         statistics = calculate_average_statistics(simulations)
 
-        self.assertAlmostEqual(
-            statistics["Sem chuva"]["occurrences"],
-            0.5
-        )
+        self.assertAlmostEqual(statistics["Sem chuva"]["occurrences"], 0.5)
+        self.assertAlmostEqual(statistics["Chuva moderada"]["occurrences"], 1.0)
+        self.assertAlmostEqual(statistics["Chuva intensa"]["occurrences"], 0.5)
 
-        self.assertAlmostEqual(
-            statistics["Chuva moderada"]["occurrences"],
-            1.0
-        )
+        self.assertAlmostEqual(statistics["Sem chuva"]["percentage"], 25.0)
+        self.assertAlmostEqual(statistics["Chuva moderada"]["percentage"], 50.0)
+        self.assertAlmostEqual(statistics["Chuva intensa"]["percentage"], 25.0)
 
-        self.assertAlmostEqual(
-            statistics["Chuva intensa"]["occurrences"],
-            0.5
-        )
+    def test_calculate_state_statistics_rejects_empty_records(self):
+        with self.assertRaises(ValueError):
+            calculate_state_statistics([])
 
-        self.assertAlmostEqual(
-            statistics["Sem chuva"]["percentage"],
-            25.0
-        )
+    def test_calculate_average_statistics_rejects_empty_simulations(self):
+        with self.assertRaises(ValueError):
+            calculate_average_statistics([])
 
-        self.assertAlmostEqual(
-            statistics["Chuva moderada"]["percentage"],
-            50.0
-        )
-
-        self.assertAlmostEqual(
-            statistics["Chuva intensa"]["percentage"],
-            25.0
-        )
+    def test_calculate_average_statistics_rejects_empty_days(self):
+        with self.assertRaises(ValueError):
+            calculate_average_statistics([[], []])
 
 
 if __name__ == "__main__":
