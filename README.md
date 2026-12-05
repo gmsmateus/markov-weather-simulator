@@ -73,7 +73,6 @@ markov-weather-simulator/
 ├── results/
 │   └── gráficos gerados pelo simulador
 ├── src/
-│   ├── markov.py
 │   ├── data_processing.py
 │   ├── markov_analysis.py
 │   └── simulation.py
