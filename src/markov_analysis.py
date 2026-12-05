@@ -64,6 +64,66 @@ def calculate_transition_matrix(transition_counts):
     return transition_matrix
 
 
+
+def calculate_stationary_distribution(
+    transition_matrix,
+    tolerance=1e-10,
+    max_iterations=100000
+):
+    # Comeca com uma distribuicao uniforme
+    distribution = {
+        state: 1 / len(STATES)
+        for state in STATES
+    }
+
+    # Repete o calculo ate atingir a convergencia
+    for _ in range(max_iterations):
+        new_distribution = {}
+
+        for next_state in STATES:
+            probability = sum(
+                distribution[current_state]
+                * transition_matrix[current_state][next_state]
+                for current_state in STATES
+            )
+
+            new_distribution[next_state] = probability
+
+        # Verifica se os valores praticamente nao mudaram
+        difference = max(
+            abs(
+                new_distribution[state] - distribution[state]
+            )
+            for state in STATES
+        )
+
+        distribution = new_distribution
+
+        if difference < tolerance:
+            return distribution
+
+    raise RuntimeError(
+        "O calculo da distribuicao estacionaria nao convergiu."
+    )
+
+
+def display_stationary_distribution(distribution):
+    print("\nDISTRIBUICAO ESTACIONARIA")
+    print("=" * 55)
+
+    for state in STATES:
+        percentage = distribution[state] * 100
+
+        print(f"{state:<22}: {percentage:.2f}%")
+
+    print("-" * 55)
+
+    total = sum(distribution.values())
+
+    print(f"{'Total':<22}: {total * 100:.2f}%")
+
+
+
 def display_transition_counts(transition_counts):
     print("\nQUANTIDADE DE TRANSICOES")
     print("-" * 65)
@@ -218,5 +278,11 @@ if __name__ == "__main__":
     display_transition_matrix(transition_matrix)
 
     validate_transition_matrix(transition_matrix)
+
+    stationary_distribution = calculate_stationary_distribution(
+        transition_matrix
+    )
+
+    display_stationary_distribution(stationary_distribution)
 
     display_transition_heatmap(transition_matrix)
